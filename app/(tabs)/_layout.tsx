@@ -1,35 +1,30 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { router } from "expo-router";
+import { signOut } from "firebase/auth";
+import { Button, Text, View } from "react-native";
+import { auth } from "../../firebaseConfig";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function HomeScreen() {
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace("/(auth)/loginsignup");
+    } catch (err: any) {
+      alert("Logout failed: " + err.message);
+    }
+  };
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
+    <View style={{ padding: 24 }}>
+      <Text style={{ fontSize: 24, fontWeight: "bold" }}>Welcome!</Text>
+
+      <Button title="Logout" onPress={handleLogout} />
+
+      <View style={{ marginTop: 20 }}>
+        <Button
+          title="Test Device Keys"
+          onPress={() => router.push("/test-keys")}
+        />
+      </View>
+    </View>
   );
 }
